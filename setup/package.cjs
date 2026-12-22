@@ -14,17 +14,20 @@ const copy=(from,to)=>{
     fs.copyFileSync(from,target);
 };
 const write=(to,value)=>fs.writeFileSync(path.join(stage,to),JSON.stringify(value,null,2)+'\n');
-for(const file of ['extension.js','bridge.js','markdown.js']) copy('out/'+file,'out/'+file);
+for(const file of ['extension.js','bridge.js','markdown.js','runtime.js']) copy('out/'+file,'out/'+file);
 const trusted={};
-for(const file of ['engine.py','player.py','reader.py','assets.json','venv/Scripts/python.exe','venv/pyvenv.cfg']){
+for(const file of ['engine.py','player.py','reader.py','assets.json','venv/Scripts/python.exe']){
     const sha=digest(path.join(root,file));
     if(!file.startsWith('venv/') && digest(path.join(project,file.endsWith('.py')?'worker':'setup',file))!==sha)
         throw Error('Installed worker differs from reviewed source');
     trusted[file]=sha;
 }
-write('out/trusted.json',trusted);
+const python=path.join(require('node:os').homedir(),'AppData','Roaming','uv','python','cpython-3.12.16-windows-x86_64-none');
+const binaries=Object.fromEntries(['python.exe','python312.dll'].map(name=>[name,digest(path.join(python,name))]));
+write('out/trusted.json',{engine:trusted,python:binaries});
+
 for(const file of ['LICENSE','THIRD_PARTY_NOTICES.md']) copy(path.join(project,file),file);
-fs.writeFileSync(path.join(stage,'README.md'),'# Local Markdown Reader\n\nWindows x64 test build. Requires the separately provisioned local engine. Open a trusted local Markdown file and use Local Reader: Read Document. Select Stop or Release Resources to end playback. See the accompanying project documentation for setup and limitations.\n');
+copy(path.join(project,'MARKETPLACE.md'),'README.md');
 fs.mkdirSync(path.join(stage,'out/vendor'));
 function localImports(code,prefix){
     return code.replace(/require\(['"]@lezer\/(markdown|common|highlight)['"]\)/g,(_,name)=>"require('"+prefix+name+".cjs')");
@@ -36,6 +39,7 @@ for(const name of Object.keys(pkg.dependencies)){
     copy(dir+'/LICENSE',stem+'.LICENSE.txt');
     fs.writeFileSync(path.join(stage,stem+'.cjs'),localImports(fs.readFileSync(dir+'/dist/index.cjs','utf8'),'./'));
 }
+delete pkg.private;
 delete pkg.dependencies;
 delete pkg.devDependencies;
 delete pkg.overrides;
@@ -44,7 +48,7 @@ fs.writeFileSync(path.join(stage,'.vscodeignore'),'# Build directory contains on
 const artifact=path.join(project,'dist',pkg.name+'-'+pkg.version+'.vsix');
 fs.mkdirSync(path.dirname(artifact),{recursive:true});
 execFileSync(process.execPath,[path.resolve('node_modules/@vscode/vsce/vsce'),'package',
-    '--no-dependencies','--no-rewrite-relative-links','--allow-missing-repository',
+    '--no-dependencies','--no-rewrite-relative-links',
     '--target','win32-x64','--out',artifact],{
     cwd:stage,stdio:'inherit',env:{...process.env,SOURCE_DATE_EPOCH:'1704067200',VSCE_DISABLE_KEYTAR:'1'}
 });

@@ -2,13 +2,13 @@
 
 Listen to Markdown in a local Windows VS Code window using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Read a whole file, start at the cursor, read the selected text, or explicitly read the clipboard. Follow the spoken sentence in the editor without moving the editing cursor.
 
-**Status — 0.1.0 test build.** CPU and NVIDIA CUDA synthesis and a short playback test passed on Windows x64. The project still needs independent network isolation testing and a continuous 30-minute playback check. Use [the sample document](tests/fixtures/technical.md) before trying sensitive content. See [test results](docs/BENCHMARKS.md) and [security limits](docs/SECURITY.md).
+**Status — 0.1.1 test build.** CPU and NVIDIA CUDA synthesis and a short playback test passed on Windows x64. The project still needs independent network isolation testing and a continuous 30-minute playback check. Use [the sample document](tests/fixtures/technical.md) before trying sensitive content. See [test results](docs/BENCHMARKS.md) and [security limits](docs/SECURITY.md).
 
 ## Get started on Windows
 
 You need Windows x64, desktop VS Code 1.150 or newer, a working audio output, [PowerShell 7](https://github.com/PowerShell/PowerShell/releases), [Git](https://git-scm.com/downloads/win), and [uv](https://docs.astral.sh/uv/getting-started/installation/). The tested setup uses uv 0.13.14 and uv-managed Python 3.12.16. Allow several GB of downloads and disk space. An NVIDIA GPU is optional. The pinned PyTorch wheel supports CPU and CUDA.
 
-This repository ships source. Build the VSIX on the machine where you plan to use it. **No global Node.js or npm installation is needed.** The build script provisions a separate Node.js and npm toolchain. Playback uses the installed extension and local Python engine.
+For an installed Marketplace extension, follow the [engine-only instructions](MARKETPLACE.md). The steps below cover building from source. **No global Node.js or npm installation is needed.** The build script provisions a separate Node.js and npm toolchain. Playback uses the installed extension and local Python engine.
 
 ### 1. Get the source and check your interpreter
 
@@ -39,7 +39,7 @@ $python = Join-Path $env:LOCALAPPDATA 'LocalMarkdownReader\venv\Scripts\python.e
 & $python -I setup\inspect.py
 ```
 
-After both checks pass, use **Extensions: Install from VSIX** and select `dist\local-markdown-reader-0.1.0.vsix`. Alternatively, run `code --install-extension .\dist\local-markdown-reader-0.1.0.vsix`. If the `code` command is missing, use the VS Code menu.
+After both checks pass, use **Extensions: Install from VSIX** and select `dist\local-markdown-reader-0.1.1.vsix`. Alternatively, run `code --install-extension .\dist\local-markdown-reader-0.1.1.vsix`. If the `code` command is missing, use the VS Code menu.
 
 ### 4. Listen
 

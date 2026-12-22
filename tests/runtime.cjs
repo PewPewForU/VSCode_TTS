@@ -1,0 +1,20 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {interpreterHome,trustedEngine}=require(path.resolve(process.argv[2],'out/runtime.js'));
+const config=(p)=>'home = '+p+'\r\nimplementation = CPython\r\nuv = 0.13.14\r\nversion_info = 3.12\r\ninclude-system-site-packages = false\r\n';
+test('portable config accepts two user profiles and only the two uv locations',()=>{
+  for(const profile of ['C:\\Users\\Test User','D:\\Profiles\\Test-é']){
+    const parent=profile+'\\AppData\\Roaming\\uv\\python\\';
+    const exact=parent+'cpython-3.12.16-windows-x86_64-none';
+    for(const name of [exact,parent+'cpython-3.12-windows-x86_64-none'])
+      assert.deepEqual(interpreterHome(profile,config(name)),{home:name,pinned:exact});
+    for(const s of [config('D:\\Repos\\bin'),config(exact)+'home = C:\\Other\n',config(exact).replace('false','true'),config(exact+'\\..\\other'),config(exact).replace('3.12.16','3.12.17')])
+      assert.throws(()=>interpreterHome(profile,s));
+  }
+});
+test('installed launcher and worker match, workspace overlap is rejected',()=>{
+  const root=trustedEngine([]);
+  assert.throws(()=>trustedEngine([root]));
+  assert.throws(()=>trustedEngine([path.dirname(root)]));
+});

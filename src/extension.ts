@@ -8,7 +8,7 @@ const voices:Record<string,string>={
     bf_emma:'Emma · British female', bm_george:'George · British male'
 };
 const errors:Record<string,string>={
-    dependencies:'Local engine missing or changed. Verify the approved installation.',
+    dependencies:'Engine missing or changed. See the one-time setup on the extension’s Details page.',
     missingAsset:'A local model or voice is missing. Check the setup manifest.',
     asset:'Local asset verification failed. Restore the approved files.',
     cuda:'CUDA failed. Select CPU in Local Reader: Select Device.',

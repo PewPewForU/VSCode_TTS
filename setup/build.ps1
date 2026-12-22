@@ -52,6 +52,8 @@ try {
     Assert-BuildResult
     & $node "$project\tests\markdown.cjs" (Get-Content stage.txt)
     Assert-BuildResult
+    & $node "$project\tests\runtime.cjs" (Get-Content stage.txt)
+    Assert-BuildResult
     & $python -I "$PSScriptRoot\inspect.py"
     Assert-BuildResult
 } finally {

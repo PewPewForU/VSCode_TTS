@@ -1,7 +1,5 @@
 import { spawn, ChildProcessWithoutNullStreams } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import * as fs from 'node:fs';
-import { homedir } from 'node:os';
+import { trustedEngine } from './runtime';
 import * as path from 'node:path';
 import { workspace } from 'vscode';
 
@@ -22,27 +20,13 @@ function packet(line:string):Packet {
     return d;
 }
 
-function trustedEngine() {
-    const root=path.join(homedir(),'AppData','Local','LocalMarkdownReader');
-    const absolute=(name:string)=>path.join(root,name);
-    const hashes:Record<string,string>=require('./trusted.json');
-    const folder=workspace.workspaceFolders ?? [];
-    for(const [name,sha] of Object.entries(hashes)) {
-        const file=absolute(name);
-        if(fs.realpathSync.native(file).toLowerCase()!==file.toLowerCase() ||
-            folder.some(f=>(file+'\\').toLowerCase().startsWith((path.resolve(f.uri.fsPath)+'\\').toLowerCase())) ||
-            createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==sha) throw Error();
-    }
-    return root;
-}
-
 export class Bridge {
     private child?:ChildProcessWithoutNullStreams;
     private timer?:NodeJS.Timeout;
     constructor(private receive:(message:Packet)=>void,private lost:(code:string)=>void){}
     open() {
         if(this.child) return;
-        const root=trustedEngine();
+        const root=trustedEngine((workspace.workspaceFolders ?? []).map(f=>f.uri.fsPath));
         const env:NodeJS.ProcessEnv={};
         for(const k of ['SystemRoot','WINDIR','LOCALAPPDATA','USERPROFILE','TEMP','TMP','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE'])
             env[k]=process.env[k];

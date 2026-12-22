@@ -8,12 +8,12 @@ pwsh -NoProfile -File .\setup\build.ps1 -ProvisionTools
 
 # Routine local rebuild
 pwsh -NoProfile -File .\setup\build.ps1
-Get-FileHash .\dist\local-markdown-reader-0.1.0.vsix
+Get-FileHash .\dist\local-markdown-reader-0.1.1.vsix
 ```
 
 The dedicated build directory is `%LOCALAPPDATA%\LocalMarkdownReader\build`. It uses the official portable Windows x64 Node 22.24.0 archive and npm 10.9.9. The archive SHA-256 is `4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366`. Provisioning checks the archive, OpenJS Windows signature, registry metadata and lockfile advisories before running npm ci with lifecycle scripts disabled. Check the current security status again before future installations.
 
-TypeScript compiles the three extension modules. The packaging script stages an explicit file list, rewrites the three Lezer CommonJS module references for relative loading and includes their licenses. It pins hashes for the installed worker, asset manifest, launcher and environment configuration. This ties the result to the local runtime setup. Avoid line-ending conversion when checking out the repository. Separate builds on the same installation use a fixed SOURCE_DATE_EPOCH for stable archive timestamps.
+TypeScript compiles the four extension modules. The packaging script stages an explicit file list, rewrites the three Lezer CommonJS module references for relative loading and includes their licenses. It pins hashes for the installed worker, asset manifest, launcher, interpreter executable and Python DLL. At runtime the approved uv paths are resolved against the current Windows profile. Avoid line-ending conversion when checking out the repository. Separate builds on the same installation use a fixed SOURCE_DATE_EPOCH for stable archive timestamps.
 
 The build runs the parser tests against staged code and checks the final VSIX file list and checksum. Verify the digest against the original separately retained checksum. A checksum beside an archive cannot protect against replacement of both.
 

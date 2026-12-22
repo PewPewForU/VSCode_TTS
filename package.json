@@ -1,9 +1,9 @@
 {
   "name": "local-markdown-reader",
-  "displayName": "Local Markdown Reader",
-  "publisher": "owner-local",
-  "description": "Read Markdown aloud with a private local Kokoro engine on Windows.",
-  "version": "0.1.0",
+  "displayName": "Local Markdown Reader for Kokoro",
+  "publisher": "PewPew4U",
+  "description": "Read Markdown aloud with local Kokoro voices, sentence highlighting and playback controls. Requires separate engine setup on Windows x64.",
+  "version": "0.1.1",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
@@ -218,5 +218,23 @@
         }
       }
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PewPewForU/VSCode_TTS.git"
+  },
+  "homepage": "https://github.com/PewPewForU/VSCode_TTS",
+  "bugs": {
+    "url": "https://github.com/PewPewForU/VSCode_TTS/issues"
+  },
+  "keywords": [
+    "kokoro",
+    "read aloud",
+    "text to speech",
+    "markdown",
+    "offline",
+    "tts",
+    "accessibility"
+  ],
+  "preview": true
 }

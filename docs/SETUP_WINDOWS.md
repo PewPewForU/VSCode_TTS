@@ -42,7 +42,7 @@ Use fixed synthetic text. The integration harness launches the worker with a res
 
 ## Install and try the extension
 
-After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.0.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
+After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.1.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
 
 ## Troubleshooting
 
@@ -57,4 +57,4 @@ After reviewing the checks, use **Extensions: Install from VSIX** with the file 
 
 ## Removal
 
-Use **Local Reader: Release Resources**. Uninstall through VS Code or run `code --uninstall-extension owner-local.local-markdown-reader`. Remove user settings under `localMarkdownReader` if desired. After all tests and workers have stopped, verify the contents of `%LOCALAPPDATA%\LocalMarkdownReader` and delete only that dedicated folder. This removes the venv, wheels, models, worker, portable tools and test profiles. The shared uv-managed interpreter and source checkout are separate.
+Use **Local Reader: Release Resources**. Uninstall through VS Code or run `code --uninstall-extension PewPew4U.local-markdown-reader`. Remove user settings under `localMarkdownReader` if desired. After all tests and workers have stopped, verify the contents of `%LOCALAPPDATA%\LocalMarkdownReader` and delete only that dedicated folder. This removes the venv, wheels, models, worker, portable tools and test profiles. The shared uv-managed interpreter and source checkout are separate.

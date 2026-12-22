@@ -9,7 +9,7 @@ exports.run=async function(){
     fs.writeFileSync(result,'Starting\n');
     const cmd=name=>vscode.commands.executeCommand('localMarkdownReader.'+name);
     try {
-        const ext=vscode.extensions.getExtension('owner-local.local-markdown-reader');
+        const ext=vscode.extensions.getExtension('PewPew4U.local-markdown-reader');
         assert.ok(ext);
         assert.ok(vscode.workspace.isTrusted);
         assert.equal(vscode.env.remoteName,undefined);
