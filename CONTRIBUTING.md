@@ -21,15 +21,9 @@ Wait for `ready` before sending up to three sequential segments starting at ID z
 
 ## Update a development environment
 
-The worker runs from a trusted installation outside the source tree. The build checks the installed worker against this checkout. For a worker-only update, review the diff, stop playback and use **Release Resources**. In a development installation you control, review and update the affected hashes in `setup/windows/pins.json`, back up the previous worker files outside the repository, then copy only the reviewed scripts.
+The extension ships its worker in the VSIX and uses the installed venv and assets. For a worker update, review the diff and update the affected hashes in `setup/windows/pins.json`. The installer and extension package must contain identical current worker files. Preserve historical pins explicitly for supported local installations and never accept an older worker as the executable copy in the VSIX. Run the build, [CPU regression and development host tests](docs/BUILD.md). Working installations do not need manual worker replacement.
 
-```powershell
-$root = Join-Path $env:LOCALAPPDATA 'LocalMarkdownReader'
-Copy-Item worker\engine.py, worker\player.py, worker\reader.py -Destination $root
-pwsh -NoProfile -File .\setup\build.ps1
-```
-
-Rebuild the VSIX after changing the worker. An older installed VSIX will reject changed worker files. For dependency or asset changes, review and update the appropriate lockfiles and hashes, then use a fresh environment. Do not overwrite the existing manifest to bypass a failed verification.
+For dependency or asset changes, review and update the lockfiles and hashes, then use a fresh environment. Do not overwrite the existing manifest to bypass a failed verification.
 
 ## Before a pull request
 

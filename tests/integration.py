@@ -6,6 +6,9 @@ root=pathlib.Path(os.environ['LOCALAPPDATA'])/'LocalMarkdownReader'
 allowed=('SystemRoot','WINDIR','LOCALAPPDATA','USERPROFILE','TEMP','TMP','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE')
 env={k:os.environ[k] for k in allowed}
 env['PATH']=str(pathlib.Path(env['SystemRoot'])/'System32')
+cpu_only=sys.argv[1:]==['--no-cuda']
+if cpu_only:
+    env['CUDA_VISIBLE_DEVICES']='-1'
 python=root/'venv'/'Scripts'/'python.exe'
 start=monotonic()
 proc=subprocess.Popen([str(python),'-I','-u','-X','utf8',str(root/'silent_worker.py')],cwd=root,
@@ -30,7 +33,7 @@ def expect(sid,kind,timeout=10,**data):
     assert all(event[k]==v for k,v in data.items())
 try:
     init(1)
-    expect(1,'ready',120)
+    expect(1,'ready',120,**({'device':'cpu'} if cpu_only else {}))
     send(1,'enqueue',id=0,text='This is a test of the local reader. It has a short pause.')
     send(1,'enqueue',id=1,text='This segment must be cleared on stop.')
     send(1,'end')

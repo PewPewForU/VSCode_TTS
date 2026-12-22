@@ -55,6 +55,22 @@ class SetupTests(unittest.TestCase):
                 check.assert_called_once_with(install.HERE/'reader.vsix','a'*64)
                 self.assertEqual(run.call_args.args[0],[app/'Code.exe',cli,'--install-extension',install.HERE/'reader.vsix'])
 
+    def test_cpu_smoke_isolated_and_native_failure_reported(self):
+        for status in (3221225477,-1073741819):
+            with self.subTest(status=status), patch('subprocess.run') as run:
+                run.return_value.returncode=status
+                with self.assertRaisesRegex(install.SetupError,'0xC0000005'):
+                    install.smoke(Path('stage'))
+                self.assertEqual(run.call_args.kwargs['env']['CUDA_VISIBLE_DEVICES'],'-1')
+                self.assertEqual(run.call_args.args[0][-1],install.HERE)
+                self.assertIn("model.speech(",run.call_args.args[0][-2])
+
+    def test_cpu_smoke_still_fails_on_ordinary_error(self):
+        with patch('subprocess.run') as run:
+            run.return_value.returncode=1
+            with self.assertRaisesRegex(install.SetupError,'CPU speech test failed'):
+                install.smoke(Path('stage'))
+
 
 if __name__=='__main__':
     unittest.main()

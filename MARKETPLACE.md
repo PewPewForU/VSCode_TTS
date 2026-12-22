@@ -12,6 +12,8 @@ Read a Markdown document, start at the cursor, or listen to a selection while VS
 
 Existing compatible engines are kept. You can run **Local Reader: Check Local Engine** to test a voice. If a download is interrupted, rerun setup to reuse verified files. For blocked downloads, partial installations or removal, see the [Windows guide](https://github.com/PewPewForU/VSCode_TTS/blob/main/docs/SETUP_WINDOWS.md).
 
+**Upgrading after a failed CPU speech test?** Update to 0.1.4 or later, reload VS Code, then run **Local Reader: Set Up Local Engine** and click **Install Everything** again. Keep the verified downloads. Auto uses CPU on Radeon and other systems without compatible NVIDIA CUDA.
+
 ## Controls and privacy
 
 - **Read From Cursor** starts at the intersecting sentence. **Read Selection** uses the primary selection. Very long sentences may be split.

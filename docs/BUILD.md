@@ -8,12 +8,18 @@ pwsh -NoProfile -File .\setup\build.ps1 -ProvisionTools
 
 # Routine local rebuild
 pwsh -NoProfile -File .\setup\build.ps1
-Get-FileHash .\dist\local-markdown-reader-0.1.3.vsix
+Get-FileHash .\dist\local-markdown-reader-0.1.4.vsix
 ```
 
 The dedicated build directory is `%LOCALAPPDATA%\LocalMarkdownReader\build`. It uses the official portable Windows x64 Node 22.24.0 archive and npm 10.9.9. The archive SHA-256 is `4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366`. Provisioning checks the archive, OpenJS Windows signature, registry metadata and lockfile advisories before running npm ci with lifecycle scripts disabled. Check the current security status again before future installations.
 
 TypeScript compiles the five extension modules. The Windows .NET Framework compiler builds the engine-only console helper from the same source as the standalone installer. The VSIX embeds its SHA-256 alongside the worker pins. The packaging script stages an explicit file list, rewrites the three Lezer CommonJS module references for relative loading and includes their licenses. It checks the installed engine against reviewed hashes from [pins.json](../setup/windows/pins.json). The private and legacy layouts each require a specific launcher hash. An installation never supplies new trust values to the build. Avoid line-ending conversion when checking out the repository. The fixed SOURCE_DATE_EPOCH stabilizes ZIP timestamps. The Windows compiler may produce different executable timestamps and digests on a new build.
+
+Run the CPU regression with the installed venv in a fresh process. It hides CUDA, exercises explicit CPU and automatic fallback on all four voices, and fails if Transformers tries the native stream query. This simulates unavailable CUDA and does not replace hardware testing.
+
+```powershell
+& "$env:LOCALAPPDATA\LocalMarkdownReader\venv\Scripts\python.exe" -I -B tests\cpu_smoke.py
+```
 
 The build runs parser, runtime and onboarding tests against staged code and checks the final VSIX file list and checksum. Verify the digest against the original separately retained checksum. A checksum beside an archive cannot protect against replacement of both.
 

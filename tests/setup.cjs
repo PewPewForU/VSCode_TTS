@@ -118,12 +118,13 @@ test('closing the host or losing trust during approval prevents setup',async t=>
 });
 test('malformed progress, failure, premature exit and failed postcheck never announce success',async t=>{
     const f=fixture(t);
-    for(const [progress,code,verified] of [['bad text\n100\n',0,true],['8\n',6,true],['94\n',0,true],['100\n',0,false]]) {
+    for(const [progress,code,verified] of [['bad text\n100\n',0,true],['8\n',6,true],['94\n',0,true],['100\n',0,false],['94\n',12,true]]) {
         Object.assign(f.flags,{progress,code,verified});
         f.choices.push(install);
         await f.setup.offer();
     }
-    assert.equal(f.errors.length,4);
+    assert.equal(f.errors.length,5);
     assert.match(f.errors[1],/interrupted/);
+    assert.match(f.errors[4],/0xC0000005/);
     assert.ok(!JSON.stringify([f.errors,f.prompts,f.updates]).match(/bad text|is ready/));
 });

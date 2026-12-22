@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path');
-const {interpreterHome,trustedEngine}=require(path.resolve(process.argv[2],'out/runtime.js'));
+const {interpreterHome,trustedEngine,workerDirectory}=require(path.resolve(process.argv[2],'out/runtime.js'));
 const config=(p)=>'home = '+p+'\r\nimplementation = CPython\r\nuv = 0.13.14\r\nversion_info = 3.12\r\ninclude-system-site-packages = false\r\n';
 test('portable config accepts two user profiles and only the two uv locations',()=>{
   for(const profile of ['C:\\Users\\Test User','D:\\Profiles\\Test-é']){
@@ -27,4 +27,16 @@ test('installed launcher and worker match, workspace overlap is rejected',()=>{
   const root=trustedEngine([]);
   assert.throws(()=>trustedEngine([root]));
   assert.throws(()=>trustedEngine([path.dirname(root)]));
+  assert.throws(()=>trustedEngine([workerDirectory]));
+});
+test('only the current engine can run from the VSIX, even on a legacy installation',t=>{
+  const fs=require('node:fs');
+  const original=fs.readFileSync;
+  const pinned=require(path.resolve(process.argv[2],'out/trusted.json'));
+  const active=path.join(workerDirectory,'engine.py');
+  const hash=require('node:crypto').createHash('sha256').update(original(active)).digest('hex');
+  assert.equal(hash,pinned.engine['engine.py']);
+  assert.notEqual(hash,pinned.previousEngine);
+  t.mock.method(fs,'readFileSync',(file,...args)=>file===active?Buffer.from('changed'):original(file,...args));
+  assert.throws(()=>trustedEngine([]),/integrity/);
 });

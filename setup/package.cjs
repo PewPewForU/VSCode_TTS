@@ -15,15 +15,17 @@ const copy=(from,to)=>{
 };
 const write=(to,value)=>fs.writeFileSync(path.join(stage,to),JSON.stringify(value,null,2)+'\n');
 for(const file of ['extension.js','bridge.js','markdown.js','runtime.js','setup.js']) copy('out/'+file,'out/'+file);
-const {version,engine,python,legacyLauncher}=require('./windows/pins.json');
+const {version,engine,python,legacyLauncher,previousEngine}=require('./windows/pins.json');
 if(version!==pkg.version) throw Error('Installer version mismatch');
 for(const file of ['engine.py','player.py','reader.py','assets.json']){
-    if(digest(path.join(project,file.endsWith('.py')?'worker':'setup',file))!==engine[file])
+    const source=path.join(project,file.endsWith('.py')?'worker':'setup',file);
+    if(digest(source)!==engine[file])
         throw Error('Worker differs from reviewed pins');
+    if(file.endsWith('.py')) copy(source,'out/worker/'+file);
 }
 const helper=path.join(project,'dist','engine-helper.exe');
 copy(helper,'out/engine-helper.exe');
-write('out/trusted.json',{engine,python,legacyLauncher,helperSha256:digest(helper)});
+write('out/trusted.json',{engine,python,legacyLauncher,previousEngine,helperSha256:digest(helper)});
 require(path.join(stage,'out/runtime.js')).trustedEngine([]);
 
 for(const file of ['LICENSE','THIRD_PARTY_NOTICES.md']) copy(path.join(project,file),file);

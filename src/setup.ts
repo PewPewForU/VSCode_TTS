@@ -21,7 +21,8 @@ const problems:Record<number,string>={
     6:'Download interrupted. Check your connection and retry to reuse verified files.',
     7:'Free at least 12 GB on your Windows profile drive and try again.',
     8:'A file failed verification. Check the setup guide before retrying.',
-    9:'The silent speech test failed. Check available memory and Windows compatibility.',
+    9:'The silent CPU speech test failed. Verified downloads were kept. Retry setup or open the setup guide.',
+    12:'The CPU speech test crashed (Windows access violation 0xC0000005). Verified downloads were kept. Report this code and your extension version.',
     10:'Open a trusted local window outside the installation folders to run setup.',
     11:'Could not verify or start the bundled setup helper. Check the extension installation and Windows application policy.'
 };

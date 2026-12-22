@@ -28,8 +28,16 @@ exports.run=async function(){
         const texts=[];
         cp.spawn=function(exe,args,opts){
             if(!exe.endsWith('python.exe') || !args.at(-1).endsWith('reader.py'))return orig.call(this,exe,args,opts);
-            // Use the installed test-only output callback to mute actual synthesis.
-            const child=orig.call(this,exe,[...args.slice(0,-1),path.join(opts.cwd,'silent_worker.py')],opts);
+            const worker=path.join(ext.extensionPath,'out','worker');
+            const sameWorker=fs.realpathSync.native(args.at(-1)).toLowerCase()===
+                fs.realpathSync.native(path.join(worker,'reader.py')).toLowerCase();
+            log('Packaged reader matched: '+sameWorker);
+            assert.ok(sameWorker);
+            // Test the same source files the production host launches.
+            for(const file of ['reader.py','engine.py','player.py'])
+                fs.copyFileSync(path.join(worker,file),path.join(__dirname,file));
+            fs.copyFileSync(path.join(opts.cwd,'silent_worker.py'),path.join(__dirname,'silent_worker.py'));
+            const child=orig.call(this,exe,[...args.slice(0,-1),path.join(__dirname,'silent_worker.py')],opts);
             let buffer='';
             child.stdout.on('data',chunk=>{
                 buffer+=chunk;

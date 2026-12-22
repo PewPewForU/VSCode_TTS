@@ -8,7 +8,7 @@ The extension ships a small setup helper. Downloads start only with approval. Ke
 
 ### Alternative standalone installer
 
-You can also use the [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.3). The Windows executables do not have a separate Authenticode signature. For the standalone app, compare `Get-FileHash .\LocalMarkdownReader-Setup-0.1.3.exe` with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process. Keep Windows security protections enabled.
+You can also use the [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.4). The Windows executables do not have a separate Authenticode signature. For the standalone app, compare `Get-FileHash .\LocalMarkdownReader-Setup-0.1.4.exe` with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process. Keep Windows security protections enabled.
 
 The standalone installer can also install the included VSIX in your default profile. For portable VS Code or other profiles, uncheck that option and use Marketplace or **Extensions: Install from VSIX** in the desired profile.
 
@@ -55,7 +55,15 @@ Use fixed synthetic text. The integration harness launches the worker with a res
 
 ## Install and try the extension
 
-After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.3.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
+After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.4.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
+
+## Retrying a failed 0.1.3 CPU test
+
+Update the extension to **0.1.4 or later** and reload VS Code. In a trusted local window, run **Local Reader: Set Up Local Engine** and choose **Install Everything**. Keep both LocalMarkdownReader.Setup and LocalMarkdownReaderRuntime under `%LOCALAPPDATA%`. Setup checks and reuses the existing downloads and private Python installation. The engine only appears in its final folder after real speech synthesis succeeds.
+
+The old CPU path could call a native CUDA stream query during Transformers inference. The fix skips that query for CPU synthesis. Setup also hides GPUs in its silent test process. During normal playback Auto still uses supported NVIDIA hardware, with CPU fallback for Radeon and other non-CUDA machines. No NVIDIA driver is required for CPU mode.
+
+If the silent test still reports a Windows access violation, include the numeric code, extension version, Windows build and GPU model in your report. Do not attach personal documents, profile paths or logs.
 
 ## Troubleshooting
 

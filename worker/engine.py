@@ -1,11 +1,14 @@
-"""Local, English-only Kokoro adapter. All paths are relative to the installed worker."""
+"""Local, English-only Kokoro adapter. Models live beside the verified venv."""
+from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parent
+# The extension ships the worker so fixes also reach older installations. The
+# private interpreter (including the one staged by setup) determines the assets.
+ROOT = Path(sys.prefix).resolve().parent
 RATE = 24000
 VOICES = ('af_heart', 'am_michael', 'bf_emma', 'bm_george')
 blocked = []
@@ -33,6 +36,24 @@ def verified(name):
         if hashlib.file_digest(source, 'sha256').hexdigest() != meta['sha256']:
             raise ValueError('asset')
     return str(path)
+
+@contextmanager
+def inference_device(device):
+    # Transformers 5.27.1 checks CUDA graph capture in ALBERT's is_tracing()
+    # even on CPU. On Windows with no usable CUDA device that native call can
+    # crash the process before Python can catch it. Only one thread in this
+    # worker runs inference. Keep all other tracing checks and the GPU path.
+    if device != 'cpu':
+        yield
+        return
+    from transformers.utils import import_utils
+    probe = import_utils.is_cuda_stream_capturing
+    import_utils.is_cuda_stream_capturing = lambda: False
+    try:
+        yield
+    finally:
+        import_utils.is_cuda_stream_capturing = probe
+
 
 class Engine:
     def __init__(self, device):
@@ -88,6 +109,6 @@ class Engine:
             return
         if not any(c in self.model.vocab for c in ps):
             raise ValueError('unpronounceable')
-        with self.torch.inference_mode():
+        with inference_device(self.device), self.torch.inference_mode():
             audio = self.model(ps, self.pack[len(ps)-1], speed).numpy()
         yield audio

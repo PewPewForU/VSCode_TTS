@@ -1,5 +1,5 @@
 import { spawn, ChildProcessWithoutNullStreams } from 'node:child_process';
-import { trustedEngine } from './runtime';
+import { trustedEngine, workerDirectory } from './runtime';
 import * as path from 'node:path';
 import { workspace } from 'vscode';
 
@@ -32,7 +32,7 @@ export class Bridge {
             env[k]=process.env[k];
         env.PATH=path.join(process.env.SystemRoot!, 'System32');
         const child=this.child=spawn(path.join(root,'venv','Scripts','python.exe'),
-            ['-I','-B','-u','-X','utf8',path.join(root,'reader.py')],
+            ['-I','-B','-u','-X','utf8',path.join(workerDirectory,'reader.py')],
             {cwd:root,env,shell:false,windowsHide:true});
         let rest='';
         const failed=(code:string)=>{

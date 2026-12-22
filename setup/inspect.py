@@ -6,6 +6,8 @@ archive=project/'dist'/f"{pkg['name']}-{pkg['version']}.vsix"
 allowed={'[Content_Types].xml','extension.vsixmanifest','extension/package.json',
          'extension/readme.md','extension/LICENSE.txt','extension/THIRD_PARTY_NOTICES.md'}
 allowed.update('extension/out/'+f for f in ['bridge.js','extension.js','markdown.js','runtime.js','setup.js','engine-helper.exe','trusted.json'])
+workers=['engine.py','reader.py','player.py']
+allowed.update('extension/out/worker/'+f for f in workers)
 allowed.update(f'extension/out/vendor/{m}.{suffix}' for m in ['common','highlight','markdown'] for suffix in ['cjs','LICENSE.txt'])
 with zipfile.ZipFile(archive) as z:
     assert len(z.namelist())==len(allowed) and set(z.namelist())==allowed
@@ -32,6 +34,13 @@ with zipfile.ZipFile(archive) as z:
     assert manifest['publisher']==pkg['publisher'] and manifest['publisher']!='owner-local'
     assert 'private' not in manifest and manifest['repository']['url'].startswith('https://github.com/')
     trust=json.loads(z.read('extension/out/trusted.json'))
+    pins=json.loads((project/'setup'/'windows'/'pins.json').read_text())
+    assert trust['previousEngine']==pins['previousEngine']!=trust['engine']['engine.py']
+    for name in workers:
+        data=z.read('extension/out/worker/'+name)
+        assert data==(project/'worker'/name).read_bytes()
+        assert hashlib.sha256(data).hexdigest()==trust['engine'][name]
+        assert data in z.read('extension/out/engine-helper.exe')
     assert set(trust['engine'])=={'assets.json','engine.py','reader.py','player.py','venv/Scripts/python.exe'}
     assert set(trust['python'])=={'python.exe','python312.dll'}
     assert trust['helperSha256']==hashlib.sha256(z.read('extension/out/engine-helper.exe')).hexdigest()

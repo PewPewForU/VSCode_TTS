@@ -32,22 +32,24 @@ def report(percent, message):
     print(f'{percent}|{message}', flush=True)
 
 
-def check(path, expected):
+def check(path, expected, previous=None):
     if not path.is_file() or path.resolve() != path:
         raise SetupError('Missing or redirected file: '+path.name)
     with path.open('rb') as stream:
         actual = hashlib.file_digest(stream, 'sha256').hexdigest()
-    if actual != expected:
+    if actual not in (expected,previous):
         raise SetupError('Verification failed for '+path.name+'. No files were replaced.')
 
 
-def run(args, problem, timeout=600, extra=None):
+def run(args, problem, timeout=600, extra=None, speech_test=False):
     try:
         result = subprocess.run(args, env=os.environ.copy() | (extra or {}), cwd=HERE,
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             timeout=timeout, creationflags=subprocess.CREATE_NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired):
         raise SetupError(problem) from None
+    if speech_test and (result.returncode & 0xffffffff)==0xc0000005:
+        raise SetupError('CPU speech test crashed (Windows access violation 0xC0000005). Verified downloads were kept.')
     if result.returncode:
         raise SetupError(problem+' (exit '+str(result.returncode)+')')
 
@@ -66,20 +68,23 @@ def verify_config(root):
 
 def verify_engine(root):
     for name,digest in PINS['engine'].items():
-        check(root/name,digest)
+        previous=PINS['previousEngine'] if root==ROOT and name=='engine.py' else None
+        check(root/name,digest,previous)
     verify_config(root)
     for name,asset in json.loads((root/'assets.json').read_text())['assets'].items():
         check(root/'models'/name,asset['sha256'])
 
 
 def smoke(root):
-    # Synthetic, silent CPU inference is independent of GPU and audio drivers.
+    # Use the verified current worker even for an older install. Assets come
+    # from the interpreter's venv. Hide GPUs in this child only.
     run([root/'venv'/'Scripts'/'python.exe','-I','-B','-c',
          "import sys;sys.path.insert(0,sys.argv[1]);import engine;engine.isolate();"
          "import numpy as np,sounddevice;model=engine.Engine('cpu');model.select('af_heart');"
          "a=next(model.speech('Local voice test.',1.0));"
-         "sys.exit(0 if len(a)>0 and np.isfinite(a).all() and abs(a).max()>.01 else 1)",root],
-        'The local voice test failed. Check the Windows x64 runtime and available memory.',240)
+         "sys.exit(0 if len(a)>0 and np.isfinite(a).all() and abs(a).max()>.01 else 1)",HERE],
+        'The silent CPU speech test failed. Verified downloads were kept.',240,
+        {'CUDA_VISIBLE_DEVICES':'-1'},speech_test=True)
 
 
 def install():
