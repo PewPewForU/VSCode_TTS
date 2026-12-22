@@ -1,19 +1,24 @@
 # Windows setup
 
-Start with the [quick start](../README.md#get-started-on-windows). Run the commands below from the repository root in PowerShell 7. The engine directory is `%LOCALAPPDATA%\LocalMarkdownReader`. Keep it outside workspaces and synced folders.
-
 ## First installation
 
-1. Use desktop VS Code 1.150 or later on Windows x64. Check that `uv python find 3.12.16 --managed-python --offline --no-config` finds CPython 3.12.16. A system Python on PATH alone does not satisfy this check. Use `uv python install 3.12.16` if needed.
-2. Review [the wheel inventory](../setup/inventory.json), [Python lockfile](../setup/requirements.lock) and [model manifest](../setup/assets.json). Allow several GB of free space. For the engine run `pwsh -NoProfile -File .\setup\provision.ps1`. It refuses to replace an existing directory.
-3. Run `pwsh -NoProfile -File .\setup\build.ps1 -ProvisionTools` once to download and verify the portable build tools, compile and package the extension. See [build and verification](BUILD.md). Subsequent local builds omit `-ProvisionTools`.
-4. Run the checks below and inspect the VSIX. Install only the artifact you built for this environment.
+Use [the Windows quick start](../README.md#get-started-on-windows). The installer is a small Windows x64 app for the current user. It downloads about 2.4 GB. Keep at least 12 GB free for staging. It requires a standard local Windows profile, .NET Framework 4.8 and desktop VS Code 1.150 or later. No administrator access or separate Python setup is needed.
 
-The explicit engine setup downloads pinned packages and model files over HTTPS. The only Python source build is docopt 0.6.2 from a pinned archive, using local setuptools with a fixed build epoch. The wheel must match its lockfile digest. Package installation and dependency verification run offline. The initial test machine was provisioned in stages. A second clean installation using the combined scripts remains to be tested.
+This preview has no code-signing certificate. In the folder containing the installer, Windows PowerShell can check its checksum with `Get-FileHash .\LocalMarkdownReader-Setup-0.1.2.exe`. Compare the full SHA-256 with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process or build from reviewed source. Keep Windows security protections enabled.
+
+Setup downloads [uv 0.13.14](https://github.com/astral-sh/uv/releases/tag/0.13.14) and the [Astral Windows build of Python 3.12.16](https://github.com/astral-sh/python-build-standalone/releases/tag/20261201) directly. The source-only release on python.org does not prevent using this standalone build. Setup checks [pinned hashes](../setup/windows/pins.json) and uses a local archive mirror. It leaves system Python, PATH, Python registration and shared uv installations alone.
+
+The [wheel inventory](../setup/inventory.json), [Python lockfile](../setup/requirements.lock) and [model manifest](../setup/assets.json) define the remaining downloads. Setup verifies completed files and reuses them after interruption. Only docopt 0.6.2 builds from source with a fixed build epoch. It must match the locked wheel hash. Package installation and consistency checks run offline. A silent synthetic CPU test must pass before the new engine becomes active.
+
+The optional extension step checks the bundled VSIX hash and uses the standard desktop VS Code CLI to install that file in your default profile. For portable VS Code or other profiles, uncheck the box. Use **Extensions: Install from VSIX** with the [0.1.2 package](https://github.com/PewPewForU/VSCode_TTS/releases/download/v0.1.2/local-markdown-reader-0.1.2.vsix) in that profile or install version 0.1.2 or later from Marketplace. Keep the engine outside workspaces and synced folders.
+
+## Build from source
+
+With a reviewed checkout, PowerShell 7 and the Windows .NET Framework compiler, run `pwsh -NoProfile -File .\setup\provision.ps1` to build and open the engine-only installer. This does not require an existing VSIX. See [the build guide](BUILD.md) for provisioning Node and building the extension. Use the following tests from the repository root.
 
 ## Tests
 
-Run the unit tests and inspect the package without starting playback.
+Run `& $exe -I -B tests\test_setup.py -v` after defining `$exe` below to check the installer offline. Run the worker tests and inspect the package without starting playback.
 
 ```powershell
 $root = Join-Path $env:LOCALAPPDATA 'LocalMarkdownReader'
@@ -42,13 +47,16 @@ Use fixed synthetic text. The integration harness launches the worker with a res
 
 ## Install and try the extension
 
-After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.1.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
+After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.2.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| Engine directory already exists | Check for a working installation before doing anything else. For an interrupted setup, review and move the partial folder aside before retrying. |
+| Engine directory already exists | Run **Check Local Engine** first. If it works, skip setup. For a failed older install, close VS Code and move the incomplete `%LOCALAPPDATA%\LocalMarkdownReader` folder to a backup location before retrying. Preserve any developer tools there. |
+| Download interrupted | Check connectivity and disk space. Retry to reuse completed files. A partial download restarts from the beginning. |
+| Private Python failed verification | Stop and investigate the mismatch. To rebuild from a trusted release, close VS Code and move only the dedicated LocalMarkdownReaderRuntime folder aside. |
+| Engine ready, extension missing | Install or update PewPew4U.local-markdown-reader in VS Code. The new runtime requires version 0.1.2 or later. |
 | Hash check or signature verification fails | Stop. Check the source revision and the approved artifacts. Do not suppress the check or use a mirror to work around it. |
 | Engine missing or changed | Compare the installed worker and environment to the checkout. Rebuild and reinstall the matching VSIX after any intentional change. |
 | CUDA unavailable | Use **Local Reader: Select Device** and choose CPU. Restart narration. |
@@ -57,4 +65,10 @@ After reviewing the checks, use **Extensions: Install from VSIX** with the file 
 
 ## Removal
 
-Use **Local Reader: Release Resources**. Uninstall through VS Code or run `code --uninstall-extension PewPew4U.local-markdown-reader`. Remove user settings under `localMarkdownReader` if desired. After all tests and workers have stopped, verify the contents of `%LOCALAPPDATA%\LocalMarkdownReader` and delete only that dedicated folder. This removes the venv, wheels, models, worker, portable tools and test profiles. The shared uv-managed interpreter and source checkout are separate.
+Use **Local Reader: Release Resources**, uninstall through VS Code and close the editor. After setup and workers stop, inspect the following folders under `%LOCALAPPDATA%` before removing them.
+
+- **LocalMarkdownReader.Setup** contains downloads and temporary setup files. Remove this folder after a successful installation to free space.
+- **LocalMarkdownReader** contains the engine, packages and models. Developers may also have build tools and test profiles here.
+- **LocalMarkdownReaderRuntime** contains the private Python runtime for 0.1.2.
+
+Keep the source checkout and any shared uv installations separate. Remove reader settings in VS Code if desired.

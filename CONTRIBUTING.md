@@ -20,7 +20,7 @@ Wait for `ready` before sending up to three sequential segments starting at ID z
 
 ## Update a development environment
 
-The worker runs from a trusted installation outside the source tree. The build checks the installed worker against this checkout. For a worker-only update, review the diff, stop playback and use **Release Resources**. In a development installation you control, back up the previous worker files outside the repository, then copy only the reviewed scripts.
+The worker runs from a trusted installation outside the source tree. The build checks the installed worker against this checkout. For a worker-only update, review the diff, stop playback and use **Release Resources**. In a development installation you control, review and update the affected hashes in `setup/windows/pins.json`, back up the previous worker files outside the repository, then copy only the reviewed scripts.
 
 ```powershell
 $root = Join-Path $env:LOCALAPPDATA 'LocalMarkdownReader'

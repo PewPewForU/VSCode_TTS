@@ -5,6 +5,8 @@ import * as path from 'node:path';
 
 type Digests = Record<string,string>;
 const pythonVersion='3.12.16';
+const privateHome=(profile:string)=>path.win32.join(profile,'AppData','Local','LocalMarkdownReaderRuntime',
+    'cpython-'+pythonVersion+'-windows-x86_64-none');
 
 export function interpreterHome(profile:string, config:string) {
     // uv can use either the pinned installation or its minor-version junction.
@@ -13,6 +15,10 @@ export function interpreterHome(profile:string, config:string) {
     const pinned=path.win32.join(uv,'cpython-'+pythonVersion+'-windows-x86_64-none');
     const minor=path.win32.join(uv,'cpython-3.12-windows-x86_64-none');
     const lines=config.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
+    const current=privateHome(profile);
+    if(lines.length===3 && lines[0].toLowerCase()===('home = '+current).toLowerCase() &&
+        lines[1]==='include-system-site-packages = false' && lines[2]==='version = '+pythonVersion)
+        return {home:current,pinned:current};
     const home=[pinned,minor].find(p=>lines[0].toLowerCase()===('home = '+p).toLowerCase());
     if(!home || lines.length!==5 || lines[1]!=='implementation = CPython' ||
         !/^uv = \d+\.\d+\.\d+$/.test(lines[2]) || lines[3]!=='version_info = 3.12' ||
@@ -23,7 +29,7 @@ export function interpreterHome(profile:string, config:string) {
 export function trustedEngine(workspaces:string[]) {
     const profile=homedir();
     const root=path.join(profile,'AppData','Local','LocalMarkdownReader');
-    const hashes:{engine:Digests,python:Digests}=require('./trusted.json');
+    const hashes:{engine:Digests,python:Digests,legacyLauncher:string}=require('./trusted.json');
     const folders=workspaces.map(p=>fs.realpathSync.native(p).toLowerCase());
     function check(file:string) {
         const real=fs.realpathSync.native(file).toLowerCase();
@@ -45,6 +51,7 @@ export function trustedEngine(workspaces:string[]) {
     const {home,pinned}=interpreterHome(profile,fs.readFileSync(config,'utf8'));
     if(fs.realpathSync.native(home).toLowerCase()!==pinned.toLowerCase()) throw Error('interpreter');
     verify(pinned,hashes.python);
-    verify(root,hashes.engine);
+    verify(root,pinned===privateHome(profile) ? hashes.engine :
+        {...hashes.engine,'venv/Scripts/python.exe':hashes.legacyLauncher});
     return root;
 }

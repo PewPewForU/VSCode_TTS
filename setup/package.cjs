@@ -15,16 +15,14 @@ const copy=(from,to)=>{
 };
 const write=(to,value)=>fs.writeFileSync(path.join(stage,to),JSON.stringify(value,null,2)+'\n');
 for(const file of ['extension.js','bridge.js','markdown.js','runtime.js']) copy('out/'+file,'out/'+file);
-const trusted={};
-for(const file of ['engine.py','player.py','reader.py','assets.json','venv/Scripts/python.exe']){
-    const sha=digest(path.join(root,file));
-    if(!file.startsWith('venv/') && digest(path.join(project,file.endsWith('.py')?'worker':'setup',file))!==sha)
-        throw Error('Installed worker differs from reviewed source');
-    trusted[file]=sha;
+const {version,engine,python,legacyLauncher}=require('./windows/pins.json');
+if(version!==pkg.version) throw Error('Installer version mismatch');
+for(const file of ['engine.py','player.py','reader.py','assets.json']){
+    if(digest(path.join(project,file.endsWith('.py')?'worker':'setup',file))!==engine[file])
+        throw Error('Worker differs from reviewed pins');
 }
-const python=path.join(require('node:os').homedir(),'AppData','Roaming','uv','python','cpython-3.12.16-windows-x86_64-none');
-const binaries=Object.fromEntries(['python.exe','python312.dll'].map(name=>[name,digest(path.join(python,name))]));
-write('out/trusted.json',{engine:trusted,python:binaries});
+write('out/trusted.json',{engine,python,legacyLauncher});
+require(path.join(stage,'out/runtime.js')).trustedEngine([]);
 
 for(const file of ['LICENSE','THIRD_PARTY_NOTICES.md']) copy(path.join(project,file),file);
 copy(path.join(project,'MARKETPLACE.md'),'README.md');

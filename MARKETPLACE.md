@@ -13,16 +13,11 @@ Read a Markdown document, start at the cursor, or listen to a selection while VS
 
 ## One-time setup for new users
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/), [PowerShell 7](https://github.com/PowerShell/PowerShell/releases), a working audio output and several GB of downloads and disk space. Use the default Windows profile and uv installation locations. GPU acceleration is optional. You can select CPU in the command palette.
+1. Get **[LocalMarkdownReader-Setup-0.1.2.exe from GitHub Releases](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.2)**. The Windows x64 installer is unsigned. Verify its [SHA-256](https://github.com/PewPewForU/VSCode_TTS/blob/v0.1.2/setup/windows/SHA256SUMS) before opening it. Allow about 2.4 GB of downloads and 12 GB of free space during installation.
+2. Open the installer and click **Install**. If you already installed this version from Marketplace, you can uncheck the extension option. Wait for the silent speech test to pass.
+3. Restart VS Code, open Markdown and run **Local Reader: Check Local Engine**.
 
-Download the [pinned engine source](https://github.com/PewPewForU/VSCode_TTS/archive/349edf2e8e0e8a3acdf0cce7aa2aa0f4f5f671ceb2b1096df441a3ca0efcf0c9.zip), extract it, and review [the provisioning script](https://github.com/PewPewForU/VSCode_TTS/blob/349edf2e8e0e8a3acdf0cce7aa2aa0f4f5f671ceb2b1096df441a3ca0efcf0c9/setup/provision.ps1) and package manifests. In PowerShell, from the extracted folder containing `setup`, run each command separately and stop on any error.
-
-```powershell
-uv python install 3.12.16
-pwsh -NoProfile -File .\setup\provision.ps1
-```
-
-The script verifies the pinned downloads and prepares the runtime in `%LOCALAPPDATA%\LocalMarkdownReader`. This Marketplace build already includes the extension code. Skip the repository's developer build and VSIX install steps. No Node.js or npm installation is required for playback.
+The installer handles Python, uv, Kokoro, four voices and the speech libraries. You don't need PowerShell 7, Git, Node.js or npm. A GPU is optional. A working 0.1.1 engine can stay in place. For blocked downloads, partial installations or removal, see the [Windows guide](https://github.com/PewPewForU/VSCode_TTS/blob/main/docs/SETUP_WINDOWS.md).
 
 ## Controls and privacy
 

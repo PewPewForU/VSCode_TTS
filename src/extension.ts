@@ -8,7 +8,7 @@ const voices:Record<string,string>={
     bf_emma:'Emma · British female', bm_george:'George · British male'
 };
 const errors:Record<string,string>={
-    dependencies:'Engine missing or changed. See the one-time setup on the extension’s Details page.',
+    dependencies:'Local engine missing or changed. Run Windows setup or check your existing installation.',
     missingAsset:'A local model or voice is missing. Check the setup manifest.',
     asset:'Local asset verification failed. Restore the approved files.',
     cuda:'CUDA failed. Select CPU in Local Reader: Select Device.',
@@ -115,7 +115,12 @@ export function activate(context:v.ExtensionContext) {
         }
         reset();
         w.setStatusBarMessage('$(error) Local Reader failed',3500);
-        void w.showErrorMessage('Local Reader · '+(errors[code]??errors.worker));
+        const message='Local Reader · '+(errors[code]??errors.worker);
+        if(code==='dependencies') {
+            void w.showErrorMessage(message,'Open setup guide').then(choice=>{
+                if(choice) void v.env.openExternal(v.Uri.parse('https://github.com/PewPewForU/VSCode_TTS#get-started-on-windows'));
+            });
+        } else void w.showErrorMessage(message);
     }
     function launch(index:number) {
         if(!supported()) { stop(true); return; }

@@ -13,6 +13,16 @@ test('portable config accepts two user profiles and only the two uv locations',(
       assert.throws(()=>interpreterHome(profile,s));
   }
 });
+test('private runtime requires the pinned version and isolated configuration',()=>{
+  for(const profile of ['C:\\Users\\Test User','D:\\Profiles\\Test-é']){
+    const home=profile+'\\AppData\\Local\\LocalMarkdownReaderRuntime\\cpython-3.12.16-windows-x86_64-none';
+    const cfg='home = '+home+'\r\ninclude-system-site-packages = false\r\nversion = 3.12.16\r\n';
+    assert.deepEqual(interpreterHome(profile,cfg),{home,pinned:home});
+    for(const bad of [config(home),cfg.replace('false','true'),cfg.replaceAll('3.12.16','3.12.15'),
+      cfg+'home = C:\\Other\n',cfg.replace('LocalMarkdownReaderRuntime','other')])
+      assert.throws(()=>interpreterHome(profile,bad));
+  }
+});
 test('installed launcher and worker match, workspace overlap is rejected',()=>{
   const root=trustedEngine([]);
   assert.throws(()=>trustedEngine([root]));
