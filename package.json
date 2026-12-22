@@ -2,8 +2,8 @@
   "name": "local-markdown-reader",
   "displayName": "Local Markdown Reader for Kokoro",
   "publisher": "PewPew4U",
-  "description": "Read Markdown aloud with local Kokoro voices, sentence highlighting and playback controls. Requires separate engine setup on Windows x64.",
-  "version": "0.1.2",
+  "description": "Read Markdown aloud with local Kokoro voices, sentence highlighting and playback controls. Set up the engine directly in VS Code on Windows x64.",
+  "version": "0.1.3",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
@@ -16,6 +16,9 @@
     "Other"
   ],
   "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false
@@ -105,6 +108,11 @@
         "title": "Select Device",
         "category": "Local Reader",
         "icon": "$(device-desktop)"
+      },
+      {
+        "command": "localMarkdownReader.setup",
+        "title": "Set Up Local Engine",
+        "category": "Local Reader"
       },
       {
         "command": "localMarkdownReader.check",

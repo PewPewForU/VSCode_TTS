@@ -2,15 +2,17 @@
 
 Listen to Markdown in a local Windows VS Code window using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Read a whole file, start at the cursor, read the selected text, or explicitly read the clipboard. Follow the spoken sentence in the editor without moving the editing cursor.
 
-**Status â€” 0.1.2 preview.** CPU and NVIDIA CUDA synthesis and a short playback test passed on Windows x64. The project still needs independent network isolation testing and a continuous 30-minute playback check. Use [the sample document](tests/fixtures/technical.md) before trying sensitive content. See [test results](docs/BENCHMARKS.md) and [security limits](docs/SECURITY.md).
+**Windows x64 preview 0.1.3** includes setup inside VS Code. Use [the sample document](tests/fixtures/technical.md) before trying sensitive content. See [test results](docs/BENCHMARKS.md) and [security limits](docs/SECURITY.md).
 
 ## Get started on Windows
 
-1. Install [desktop VS Code 1.150 or newer](https://code.visualstudio.com/) on Windows x64. Allow 12 GB of free space during setup and about 2.4 GB of downloads. You need an audio output. A GPU is optional.
-2. Get **[LocalMarkdownReader-Setup-0.1.2.exe](https://github.com/PewPewForU/VSCode_TTS/releases/download/v0.1.2/LocalMarkdownReader-Setup-0.1.2.exe)** from [the GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.2). This preview is unsigned. Check its [SHA-256](setup/windows/SHA256SUMS) before opening it. Follow [the setup guide](docs/SETUP_WINDOWS.md) if your device blocks unsigned apps.
-3. Open the installer and click **Install**. Leave the extension option checked to install the included 0.1.2 VSIX for [Local Markdown Reader](https://marketplace.visualstudio.com/items?itemName=PewPew4U.local-markdown-reader) along with the engine. If you already have 0.1.2 or later, uncheck it. Wait for the silent speech test to pass, then restart VS Code.
+1. Install [Local Markdown Reader for Kokoro](https://marketplace.visualstudio.com/items?itemName=PewPew4U.local-markdown-reader) in desktop VS Code 1.150 or newer. Use a trusted, local window.
+2. Click **Install Everything** when prompted. If you chose **Later** or missed the notification, press **Ctrl+Shift+P** and choose **Local Reader: Set Up Local Engine**.
+3. Wait for the silent speech test to pass. Open Markdown and click the speaker icon.
 
-Setup prepares a private copy of Python, Kokoro and four voices. No separate installation of Python, uv, PowerShell 7, Git, Node.js or npm is needed. Reading runs offline. If you already have a working 0.1.1 engine, update the extension and skip the installer.
+Allow about **2.4 GB of downloads** and **12 GB free during setup**. The setup helper downloads a private Python runtime, uv, Kokoro, four voices and the speech libraries. No separate installer, npm, PowerShell 7 or administrator access is required. A GPU is optional. Playback runs offline. Existing working engines can stay in place.
+
+Prefer a standalone installer? The [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.3) also provides an unsigned Windows setup app and the VSIX. Check the [SHA-256 values](setup/windows/SHA256SUMS) before opening them. See [Windows setup](docs/SETUP_WINDOWS.md) for troubleshooting and removal.
 
 ### First listen
 

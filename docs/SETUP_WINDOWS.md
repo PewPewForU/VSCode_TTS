@@ -2,15 +2,23 @@
 
 ## First installation
 
-Use [the Windows quick start](../README.md#get-started-on-windows). The installer is a small Windows x64 app for the current user. It downloads about 2.4 GB. Keep at least 12 GB free for staging. It requires a standard local Windows profile, .NET Framework 4.8 and desktop VS Code 1.150 or later. No administrator access or separate Python setup is needed.
+In a trusted local window on Windows x64, install [Local Markdown Reader](https://marketplace.visualstudio.com/items?itemName=PewPew4U.local-markdown-reader) in desktop VS Code 1.150 or later. Choose **Install Everything**. If the notification is missing or dismissed, run **Local Reader: Set Up Local Engine** from the command palette. You can also start setup by using a reading command before the engine exists. Click the speaker again after setup to start reading.
 
-This preview has no code-signing certificate. In the folder containing the installer, Windows PowerShell can check its checksum with `Get-FileHash .\LocalMarkdownReader-Setup-0.1.2.exe`. Compare the full SHA-256 with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process or build from reviewed source. Keep Windows security protections enabled.
+The extension ships a small setup helper. Downloads start only with approval. Keep about 12 GB free for staging and allow about 2.4 GB of downloads. This requires a standard local Windows profile and .NET Framework 4.8. Use a trusted local window outside the engine and extension directories. Setup reuses verified files after interruptions. Existing engine directories are preserved. A working installation skips setup on activation.
+
+### Alternative standalone installer
+
+You can also use the [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.3). The Windows executables do not have a separate Authenticode signature. For the standalone app, compare `Get-FileHash .\LocalMarkdownReader-Setup-0.1.3.exe` with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process. Keep Windows security protections enabled.
+
+The standalone installer can also install the included VSIX in your default profile. For portable VS Code or other profiles, uncheck that option and use Marketplace or **Extensions: Install from VSIX** in the desired profile.
+
+### What setup does
 
 Setup downloads [uv 0.13.14](https://github.com/astral-sh/uv/releases/tag/0.13.14) and the [Astral Windows build of Python 3.12.16](https://github.com/astral-sh/python-build-standalone/releases/tag/20261201) directly. The source-only release on python.org does not prevent using this standalone build. Setup checks [pinned hashes](../setup/windows/pins.json) and uses a local archive mirror. It leaves system Python, PATH, Python registration and shared uv installations alone.
 
 The [wheel inventory](../setup/inventory.json), [Python lockfile](../setup/requirements.lock) and [model manifest](../setup/assets.json) define the remaining downloads. Setup verifies completed files and reuses them after interruption. Only docopt 0.6.2 builds from source with a fixed build epoch. It must match the locked wheel hash. Package installation and consistency checks run offline. A silent synthetic CPU test must pass before the new engine becomes active.
 
-The optional extension step checks the bundled VSIX hash and uses the standard desktop VS Code CLI to install that file in your default profile. For portable VS Code or other profiles, uncheck the box. Use **Extensions: Install from VSIX** with the [0.1.2 package](https://github.com/PewPewForU/VSCode_TTS/releases/download/v0.1.2/local-markdown-reader-0.1.2.vsix) in that profile or install version 0.1.2 or later from Marketplace. Keep the engine outside workspaces and synced folders.
+Keep the engine outside workspaces and synced folders.
 
 ## Build from source
 
@@ -47,7 +55,7 @@ Use fixed synthetic text. The integration harness launches the worker with a res
 
 ## Install and try the extension
 
-After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.2.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
+After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.3.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
 
 ## Troubleshooting
 
@@ -69,6 +77,6 @@ Use **Local Reader: Release Resources**, uninstall through VS Code and close the
 
 - **LocalMarkdownReader.Setup** contains downloads and temporary setup files. Remove this folder after a successful installation to free space.
 - **LocalMarkdownReader** contains the engine, packages and models. Developers may also have build tools and test profiles here.
-- **LocalMarkdownReaderRuntime** contains the private Python runtime for 0.1.2.
+- **LocalMarkdownReaderRuntime** contains the private Python runtime for 0.1.2 and later.
 
 Keep the source checkout and any shared uv installations separate. Remove reader settings in VS Code if desired.

@@ -15,9 +15,11 @@ exports.run=async function(){
         assert.equal(vscode.env.remoteName,undefined);
         const d=await vscode.workspace.openTextDocument({language:'markdown',content:'# Test\n\nFirst sentence. Second sentence.\n\nLast line.'});
         const editor=await vscode.window.showTextDocument(d);
-        assert.equal(ext.isActive,false);
         await ext.activate();
         assert.ok(ext.isActive);
+        assert.ok((await vscode.commands.getCommands()).includes('localMarkdownReader.setup'));
+        await cmd('setup');
+        log('Existing engine recognized');
         const cp=require('node:child_process');
         const orig=cp.spawn;
         let ready=0, stopped=0, pauses=0,errors=0,complete=0,started=0,finished=0;

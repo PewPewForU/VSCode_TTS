@@ -174,7 +174,7 @@ def install():
 
 def add_extension():
     package=HERE/'reader.vsix'
-    check(package,PINS['vsix'])
+    check(package,(HERE/'vsix.sha256').read_text(encoding='ascii').split()[0])
     # Call the same CLI entry point as the official code.cmd, without cmd.exe.
     for app in [LOCAL/'Programs'/'Microsoft VS Code', Path(os.environ['ProgramFiles'])/'Microsoft VS Code']:
         binary=app/'Code.exe'
@@ -191,10 +191,10 @@ def add_extension():
         if not cli.is_file() or cli.resolve()!=cli:
             continue
         run([binary,cli,'--install-extension',package],
-            'Engine ready. Use Extensions: Install from VSIX with the 0.1.2 package on GitHub.',240,
+            'Engine ready. Install Local Markdown Reader for Kokoro from Marketplace.',240,
             {'ELECTRON_RUN_AS_NODE':'1'})
         return
-    raise SetupError('Engine ready. Use Extensions: Install from VSIX with the 0.1.2 package on GitHub.')
+    raise SetupError('Engine ready. Install Local Markdown Reader for Kokoro from Marketplace.')
 
 
 if __name__=='__main__':

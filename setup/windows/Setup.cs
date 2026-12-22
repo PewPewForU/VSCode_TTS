@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Local Markdown Reader Setup")]
-[assembly: AssemblyVersion("0.1.2.0")]
+[assembly: AssemblyVersion("0.1.3.0")]
 
 sealed class Setup {
     const string PythonFolder = "cpython-3.12.16-windows-x86_64-none";
@@ -52,7 +52,7 @@ sealed class Setup {
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         var part = Join(run,key+".part");
         using (var client = new WebClient()) {
-            client.Headers[HttpRequestHeader.UserAgent] = "LocalMarkdownReader-Setup/0.1.2";
+            client.Headers[HttpRequestHeader.UserAgent] = "LocalMarkdownReader-Setup/0.1.3";
             client.DownloadFile(url,part);
         }
         Require(Matches(part,expected),"Download failed verification. Stop and check the release checksums.");
@@ -135,7 +135,45 @@ sealed class Setup {
         Execute(python,"-I -B -u -X utf8 install.py"+(extension?" --extension":""),
             "Setup did not finish. Check Windows compatibility, available space and folder permissions.",true);
     }
+#if HELPER
+    // The Marketplace package contains no nested VSIX and cannot install an extension.
+    // Only numeric progress crosses into the extension host.
+    static int Main(string[] args) {
+        int last=0;
+        try {
+            string user=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 #if TEST
+            if (args.Length!=2 || args[0]!="--install-engine") return 2;
+            string test=Path.GetFullPath(args[1]);
+            if (!File.Exists(Join(test,"isolated-test.marker")) || test.Equals(user,StringComparison.OrdinalIgnoreCase)) return 2;
+            user=test;
+#else
+            if (args.Length!=1 || args[0]!="--install-engine") return 2;
+            if (String.IsNullOrEmpty(user) ||
+                !Join(user,"AppData","Local").Equals(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),StringComparison.OrdinalIgnoreCase) ||
+                !user.Equals(Environment.GetEnvironmentVariable("USERPROFILE"),StringComparison.OrdinalIgnoreCase)) return 3;
+#endif
+            bool first;
+            using (var guard=new Mutex(true,@"Local\LocalMarkdownReaderSetup",out first)) {
+                if (!first) return 4;
+                if (Directory.Exists(Join(user,"AppData","Local","LocalMarkdownReader"))) return 5;
+                new Setup(user,delegate(int n,string message) {
+                    if (n>last) {
+                        last=n;
+                        try { Console.WriteLine(n); } catch (IOException) { /* VS Code closed */ }
+                    }
+                }).Install(false);
+                return last==100 ? 0 : 1;
+            }
+        } catch (WebException) { return 6; }
+        catch (InvalidOperationException ex) {
+            if (ex.Message.StartsWith("Free at least ")) return 7;
+            if (ex.Message.StartsWith("Download interrupted")) return 6;
+            if (ex.Message.Contains("verification") || ex.Message.Contains("integrity")) return 8;
+            return last==94 ? 9 : 1;
+        } catch (Exception) { return 1; }
+    }
+#elif TEST
     static int Main(string[] args) {
         string user=Path.GetFullPath(args[0]);
         if (!File.Exists(Join(user,"isolated-test.marker")) || user.Equals(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),StringComparison.OrdinalIgnoreCase)) return 2;
@@ -154,13 +192,13 @@ sealed class Setup {
         }
     }
     sealed class Window : Form {
-        readonly CheckBox extension = new CheckBox { Text="Also install the included VS Code extension (0.1.2 VSIX)", Checked=true };
+        readonly CheckBox extension = new CheckBox { Text="Also install the included VS Code extension (0.1.3 VSIX)", Checked=true };
         readonly Label status = new Label { Text="Ready to set up this Windows account." };
         readonly ProgressBar bar = new ProgressBar();
         readonly Button install = new Button { Text="Install" };
         bool busy, done;
         public Window() {
-            Text="Local Markdown Reader  0.1.2";
+            Text="Local Markdown Reader  0.1.3";
             Font=new Font("Segoe UI",10);
             AutoScaleMode=AutoScaleMode.Dpi;
             ClientSize=new Size(554,360);

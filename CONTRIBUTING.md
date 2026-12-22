@@ -10,6 +10,7 @@ Use the [Windows quick start](README.md#get-started-on-windows) to create a loca
 | Markdown cleaning and source ranges | [Parser](src/markdown.ts), [parser tests](tests/markdown.cjs) |
 | Trusted process launch and message validation | [Bridge](src/bridge.ts), [worker](worker/reader.py), [integration](tests/integration.py) |
 | Local models, voices and playback | [Engine](worker/engine.py), [player](worker/player.py), [unit tests](tests/test_worker.py) |
+| Setup notification, progress and consent | [Setup](src/setup.ts), [onboarding tests](tests/setup.cjs), [Windows helper](setup/windows/Setup.cs) |
 | Downloads, hashes and packaging | [Setup scripts](setup/), [build guide](docs/BUILD.md) |
 
 ## Protocol

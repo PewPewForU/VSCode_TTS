@@ -48,11 +48,15 @@ try {
     Copy-Item "$project\src" -Destination $build -Recurse -Force
     & $node node_modules\typescript\bin\tsc
     Assert-BuildResult
+    & "$PSScriptRoot\windows\build.ps1" -Helper
+    Assert-BuildResult
     & $node "$PSScriptRoot\package.cjs"
     Assert-BuildResult
     & $node "$project\tests\markdown.cjs" (Get-Content stage.txt)
     Assert-BuildResult
     & $node "$project\tests\runtime.cjs" (Get-Content stage.txt)
+    Assert-BuildResult
+    & $node "$project\tests\setup.cjs" (Get-Content stage.txt)
     Assert-BuildResult
     & $python -I "$PSScriptRoot\inspect.py"
     Assert-BuildResult

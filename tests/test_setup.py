@@ -49,10 +49,11 @@ class SetupTests(unittest.TestCase):
             cli.parent.mkdir(parents=True)
             cli.touch()
             (app/'bin'/'code.cmd').write_text(r'"%~dp0..\Code.exe" "%~dp0..\1234567890\resources\app\out\cli.js" %*')
-            with patch.object(install,'check') as check:
+            (Path(folder)/'vsix.sha256').write_text('a'*64+'  reader.vsix\n')
+            with patch.object(install,'HERE',Path(folder)), patch.object(install,'check') as check:
                 install.add_extension()
-                check.assert_called_once_with(install.HERE/'reader.vsix',install.PINS['vsix'])
-            self.assertEqual(run.call_args.args[0],[app/'Code.exe',cli,'--install-extension',install.HERE/'reader.vsix'])
+                check.assert_called_once_with(install.HERE/'reader.vsix','a'*64)
+                self.assertEqual(run.call_args.args[0],[app/'Code.exe',cli,'--install-extension',install.HERE/'reader.vsix'])
 
 
 if __name__=='__main__':

@@ -1,6 +1,6 @@
 # Compile with Windows .NET Framework. This step does not install or download anything.
 [CmdletBinding()]
-param([switch]$TestBuild,[switch]$BundleExtension)
+param([switch]$TestBuild,[switch]$BundleExtension,[switch]$Helper)
 $ErrorActionPreference='Stop'
 $setup=Split-Path -Parent $PSScriptRoot
 $project=Split-Path -Parent $setup
@@ -22,14 +22,25 @@ foreach ($file in $files) {
 $null=New-Item -ItemType Directory -Path "$project\dist" -Force
 $exe="$project\dist\LocalMarkdownReader-Setup-$version.exe"
 if ($BundleExtension) {
+    if ($Helper) { throw 'Engine helper must not contain a VSIX.' }
     $vsix="$project\dist\local-markdown-reader-$version.vsix"
     $digest=(Get-FileHash -LiteralPath $vsix).Hash
-    if ($digest -ne $pins.vsix) { throw 'Review and pin the extension before bundling.' }
+    $entry="$digest  $(Split-Path -Leaf $vsix)"
+    if ((Get-Content "$PSScriptRoot\SHA256SUMS") -notcontains $entry -or
+        (Get-Content "$vsix.sha256" -Raw).Trim() -ne $entry) { throw 'Review and pin the extension before bundling.' }
+    $flags+="/resource:$vsix.sha256,vsix.sha256"
     $flags+="/resource:$vsix,reader.vsix"
 } else {
     $exe="$project\dist\LocalMarkdownReader-Engine-$version.exe"
 }
-if ($TestBuild) {
+if ($Helper) {
+    $flags+='/define:HELPER','/target:exe'
+    $exe="$project\dist\engine-helper.exe"
+    if ($TestBuild) {
+        $flags+='/define:TEST'
+        $exe="$project\dist\engine-helper-test.exe"
+    }
+} elseif ($TestBuild) {
     $flags+='/define:TEST','/target:exe'
     $exe="$project\dist\Setup-test.exe"
 } else {

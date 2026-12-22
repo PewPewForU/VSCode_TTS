@@ -1,6 +1,7 @@
 import * as v from 'vscode';
 import { narrate, Segment } from './markdown';
 import { Bridge, Packet } from './bridge';
+import { EngineSetup } from './setup';
 
 const ns='localMarkdownReader';
 const voices:Record<string,string>={
@@ -47,6 +48,8 @@ function supported() {
 
 export function activate(context:v.ExtensionContext) {
     const {window:w,workspace:ws}=v;
+    const setup=new EngineSetup(context,supported);
+    context.subscriptions.push(setup);
     const highlight=w.createTextEditorDecorationType({
         backgroundColor:new v.ThemeColor('editor.findMatchHighlightBackground'),
         border:'1px solid',borderColor:new v.ThemeColor('editor.findMatchHighlightBorder')
@@ -190,6 +193,7 @@ export function activate(context:v.ExtensionContext) {
     async function read(kind:string) {
         const token=++request;
         stop();
+        if(setup.missing()) return setup.offer();
         cfg=settings(); autoRetry=false;
         if(kind==='check') {checking=true;launch(0);return;}
         let raw='',start=0,end:number|undefined,cursor=0;
@@ -226,6 +230,7 @@ export function activate(context:v.ExtensionContext) {
         await ws.getConfiguration(ns).update(key,key==='speed'?Number(chosen.value):chosen.value,v.ConfigurationTarget.Global);
     }
     const actions:Record<string,()=>unknown>={
+        setup:()=>setup.offer(),
         pause:()=>{
             if(!active || checking) return;
             paused=!paused;
@@ -246,6 +251,7 @@ export function activate(context:v.ExtensionContext) {
             try {await action();} catch {stop(true);void w.showErrorMessage('Local Reader could not complete that command. Check the input and local setup.');}
         }));
     }
+    void setup.offer(true).catch(()=>w.setStatusBarMessage('Local Reader · Run Set Up Local Engine to get started.',5000));
     context.subscriptions.push(...buttons,status,highlight,{dispose:()=>{request++;bridge.dispose();}},
         ws.onDidChangeTextDocument(e=>{
             if(doc===e.document && e.contentChanges.length) {
