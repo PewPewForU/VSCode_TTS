@@ -1,0 +1,222 @@
+{
+  "name": "local-markdown-reader",
+  "displayName": "Local Markdown Reader",
+  "publisher": "owner-local",
+  "description": "Read Markdown aloud with a private local Kokoro engine on Windows.",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "dependencies": {
+    "@lezer/markdown": "1.8.3",
+    "@lezer/common": "1.5.7",
+    "@lezer/highlight": "1.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "@types/vscode": "1.150.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "minimatch": "11.0.10"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "localMarkdownReader.read",
+        "title": "Read Document",
+        "category": "Local Reader",
+        "icon": "$(unmute)"
+      },
+      {
+        "command": "localMarkdownReader.cursor",
+        "title": "Read From Cursor",
+        "category": "Local Reader",
+        "icon": "$(play)"
+      },
+      {
+        "command": "localMarkdownReader.selection",
+        "title": "Read Selection",
+        "category": "Local Reader",
+        "icon": "$(unmute)"
+      },
+      {
+        "command": "localMarkdownReader.clipboard",
+        "title": "Read Clipboard",
+        "category": "Local Reader",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "localMarkdownReader.pause",
+        "title": "Pause / Resume",
+        "category": "Local Reader",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "localMarkdownReader.stop",
+        "title": "Stop",
+        "category": "Local Reader",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "localMarkdownReader.previous",
+        "title": "Previous Sentence",
+        "category": "Local Reader",
+        "icon": "$(chevron-left)"
+      },
+      {
+        "command": "localMarkdownReader.next",
+        "title": "Next Sentence",
+        "category": "Local Reader",
+        "icon": "$(chevron-right)"
+      },
+      {
+        "command": "localMarkdownReader.voice",
+        "title": "Select Voice",
+        "category": "Local Reader",
+        "icon": "$(person)"
+      },
+      {
+        "command": "localMarkdownReader.speed",
+        "title": "Set Reading Speed",
+        "category": "Local Reader",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "localMarkdownReader.device",
+        "title": "Select Device",
+        "category": "Local Reader",
+        "icon": "$(device-desktop)"
+      },
+      {
+        "command": "localMarkdownReader.check",
+        "title": "Check Local Engine",
+        "category": "Local Reader",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "localMarkdownReader.release",
+        "title": "Release Resources",
+        "category": "Local Reader",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "localMarkdownReader.read",
+          "when": "editorLangId == markdown && isWorkspaceTrusted && !remoteName && isWindows",
+          "group": "navigation@99"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "localMarkdownReader.selection",
+          "when": "editorLangId == markdown && isWorkspaceTrusted && !remoteName && isWindows && editorHasSelection",
+          "group": "localReader@0"
+        },
+        {
+          "command": "localMarkdownReader.cursor",
+          "when": "editorLangId == markdown && isWorkspaceTrusted && !remoteName && isWindows",
+          "group": "localReader@1"
+        },
+        {
+          "command": "localMarkdownReader.read",
+          "when": "editorLangId == markdown && isWorkspaceTrusted && !remoteName && isWindows",
+          "group": "localReader@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Local Markdown Reader",
+      "properties": {
+        "localMarkdownReader.device": {
+          "scope": "application",
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "cpu",
+            "cuda"
+          ]
+        },
+        "localMarkdownReader.voice": {
+          "scope": "application",
+          "type": "string",
+          "default": "af_heart",
+          "enum": [
+            "af_heart",
+            "am_michael",
+            "bf_emma",
+            "bm_george"
+          ]
+        },
+        "localMarkdownReader.speed": {
+          "scope": "application",
+          "type": "number",
+          "default": 1,
+          "minimum": 0.75,
+          "maximum": 1.75
+        },
+        "localMarkdownReader.skipCodeBlocks": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true,
+          "description": "When disabled, announce “code block” in place of code."
+        },
+        "localMarkdownReader.readInlineCode": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true
+        },
+        "localMarkdownReader.announceHeadings": {
+          "scope": "application",
+          "type": "boolean",
+          "default": false
+        },
+        "localMarkdownReader.highlightCurrentSentence": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true
+        },
+        "localMarkdownReader.followReading": {
+          "scope": "application",
+          "type": "boolean",
+          "default": true
+        },
+        "localMarkdownReader.idleUnloadSeconds": {
+          "scope": "application",
+          "type": "integer",
+          "default": 120,
+          "minimum": 0,
+          "maximum": 600
+        },
+        "localMarkdownReader.bufferTargetSeconds": {
+          "scope": "application",
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 15
+        }
+      }
+    }
+  }
+}
