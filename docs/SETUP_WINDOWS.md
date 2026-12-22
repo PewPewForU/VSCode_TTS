@@ -8,7 +8,7 @@ The extension ships a small setup helper. Downloads start only with approval. Ke
 
 ### Alternative standalone installer
 
-You can also use the [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.4). The Windows executables do not have a separate Authenticode signature. For the standalone app, compare `Get-FileHash .\LocalMarkdownReader-Setup-0.1.4.exe` with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process. Keep Windows security protections enabled.
+You can also use the [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.5). The Windows executables do not have a separate Authenticode signature. For the standalone app, compare `Get-FileHash .\LocalMarkdownReader-Setup-0.1.5.exe` with [the published checksums](../setup/windows/SHA256SUMS). A matching hash checks the file against this source revision. It cannot prove publisher identity. If your organization blocks unsigned apps, use its software review process. Keep Windows security protections enabled.
 
 The standalone installer can also install the included VSIX in your default profile. For portable VS Code or other profiles, uncheck that option and use Marketplace or **Extensions: Install from VSIX** in the desired profile.
 
@@ -55,7 +55,7 @@ Use fixed synthetic text. The integration harness launches the worker with a res
 
 ## Install and try the extension
 
-After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.4.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
+After reviewing the checks, use **Extensions: Install from VSIX** with the file in `dist` or run `code --install-extension .\dist\local-markdown-reader-0.1.5.vsix`. Open [the synthetic fixture](../tests/fixtures/technical.md) in a trusted local window, run **Local Reader: Check Local Engine** and then **Local Reader: Read Document**.
 
 ## Retrying a failed 0.1.3 CPU test
 

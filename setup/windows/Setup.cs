@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Local Markdown Reader Setup")]
-[assembly: AssemblyVersion("0.1.4.0")]
+[assembly: AssemblyVersion("0.1.5.0")]
 
 sealed class Setup {
     const string PythonFolder = "cpython-3.12.16-windows-x86_64-none";
@@ -52,7 +52,7 @@ sealed class Setup {
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         var part = Join(run,key+".part");
         using (var client = new WebClient()) {
-            client.Headers[HttpRequestHeader.UserAgent] = "LocalMarkdownReader-Setup/0.1.4";
+            client.Headers[HttpRequestHeader.UserAgent] = "LocalMarkdownReader-Setup/0.1.5";
             client.DownloadFile(url,part);
         }
         Require(Matches(part,expected),"Download failed verification. Stop and check the release checksums.");
@@ -193,13 +193,13 @@ sealed class Setup {
         }
     }
     sealed class Window : Form {
-        readonly CheckBox extension = new CheckBox { Text="Also install the included VS Code extension (0.1.4 VSIX)", Checked=true };
+        readonly CheckBox extension = new CheckBox { Text="Also install the included VS Code extension (0.1.5 VSIX)", Checked=true };
         readonly Label status = new Label { Text="Ready to set up this Windows account." };
         readonly ProgressBar bar = new ProgressBar();
         readonly Button install = new Button { Text="Install" };
         bool busy, done;
         public Window() {
-            Text="Local Markdown Reader  0.1.4";
+            Text="Local Markdown Reader  0.1.5";
             Font=new Font("Segoe UI",10);
             AutoScaleMode=AutoScaleMode.Dpi;
             ClientSize=new Size(554,360);

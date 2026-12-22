@@ -8,7 +8,7 @@ pwsh -NoProfile -File .\setup\build.ps1 -ProvisionTools
 
 # Routine local rebuild
 pwsh -NoProfile -File .\setup\build.ps1
-Get-FileHash .\dist\local-markdown-reader-0.1.4.vsix
+Get-FileHash .\dist\local-markdown-reader-0.1.5.vsix
 ```
 
 The dedicated build directory is `%LOCALAPPDATA%\LocalMarkdownReader\build`. It uses the official portable Windows x64 Node 22.24.0 archive and npm 10.9.9. The archive SHA-256 is `4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366`. Provisioning checks the archive, OpenJS Windows signature, registry metadata and lockfile advisories before running npm ci with lifecycle scripts disabled. Check the current security status again before future installations.

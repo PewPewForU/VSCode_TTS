@@ -3,7 +3,7 @@
   "displayName": "Local Markdown Reader for Kokoro",
   "publisher": "PewPew4U",
   "description": "Read Markdown aloud with local Kokoro voices, sentence highlighting and playback controls. Set up the engine directly in VS Code on Windows x64.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "engines": {

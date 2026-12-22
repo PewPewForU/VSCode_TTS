@@ -1,6 +1,10 @@
 # Local Markdown Reader for Kokoro
 
-Read a Markdown document, start at the cursor, or listen to a selection while VS Code highlights the spoken sentence. Choose from four US and British English voices. Use the status bar to pause, resume, move between sentences, or adjust the reading speed from 0.75× to 1.75×.
+Read a Markdown document, start at the cursor, or listen to a selection while VS Code highlights the spoken sentence. Choose from four US and British English voices. Adjust the reading speed from 0.75× to 1.75×.
+
+Click the **speaker** at the top right to read the document. Playback controls appear in the **status bar** at the bottom left. Click **Pause** to take a break, then **Play** to resume.
+
+![VS Code showing the Read Document speaker and the status bar controls from left to right: device, previous sentence, pause or resume, next sentence, stop, voice and speed.](https://raw.githubusercontent.com/PewPewForU/VSCode_TTS/v0.1.5/docs/images/reader-controls.jpg)
 
 ## Get started on Windows x64
 

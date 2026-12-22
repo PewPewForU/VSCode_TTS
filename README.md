@@ -2,7 +2,11 @@
 
 Listen to Markdown in a local Windows VS Code window using [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Read a whole file, start at the cursor, read the selected text, or explicitly read the clipboard. Follow the spoken sentence in the editor without moving the editing cursor.
 
-**Windows x64 preview 0.1.4** includes setup inside VS Code. Use [the sample document](tests/fixtures/technical.md) before trying sensitive content. See [test results](docs/BENCHMARKS.md) and [security limits](docs/SECURITY.md).
+**Windows x64 preview 0.1.5** includes setup inside VS Code. Use [the sample document](tests/fixtures/technical.md) before trying sensitive content. See [test results](docs/BENCHMARKS.md) and [security limits](docs/SECURITY.md).
+
+Click the **speaker** at the top right to read the document. Playback controls appear in the **status bar** at the bottom left. Click **Pause** to take a break, then **Play** to resume.
+
+![VS Code showing the Read Document speaker and the status bar controls from left to right: device, previous sentence, pause or resume, next sentence, stop, voice and speed.](docs/images/reader-controls.jpg)
 
 ## Get started on Windows
 
@@ -12,7 +16,7 @@ Listen to Markdown in a local Windows VS Code window using [Kokoro-82M](https://
 
 Allow about **2.4 GB of downloads** and **12 GB free during setup**. The setup helper downloads a private Python runtime, uv, Kokoro, four voices and the speech libraries. No separate installer, npm, PowerShell 7 or administrator access is required. A GPU is optional. Playback runs offline. Existing working engines can stay in place.
 
-Prefer a standalone installer? The [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.4) also provides an unsigned Windows setup app and the VSIX. Check the [SHA-256 values](setup/windows/SHA256SUMS) before opening them. See [Windows setup](docs/SETUP_WINDOWS.md) for troubleshooting and removal.
+Prefer a standalone installer? The [GitHub release](https://github.com/PewPewForU/VSCode_TTS/releases/tag/v0.1.5) also provides an unsigned Windows setup app and the VSIX. Check the [SHA-256 values](setup/windows/SHA256SUMS) before opening them. See [Windows setup](docs/SETUP_WINDOWS.md) for troubleshooting and removal.
 
 **If setup stopped at the silent CPU test in 0.1.3**, update the extension, reload VS Code and run **Local Reader: Set Up Local Engine** again. Keep your previous downloads and private runtime. On PCs without NVIDIA CUDA, Auto uses the CPU.
 
